@@ -19,9 +19,6 @@ coverage/
 playwright-report/
 test-results/
 
-# Storybook
-storybook-static/
-
 # Logs
 *.log
 
