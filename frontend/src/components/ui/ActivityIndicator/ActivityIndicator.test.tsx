@@ -5,5 +5,5 @@ test("communicates read status without relying on color", () => {
   expect(screen.getByText("Unread:")).toBeInTheDocument();
   rerender(<ActivityIndicator unread={false}>New photo</ActivityIndicator>);
   expect(screen.queryByText("Unread:")).not.toBeInTheDocument();
-  expect(screen.getByText("Unread:")).toBeInTheDocument();
+  expect(screen.getByText("Read:")).toBeInTheDocument();
 });
