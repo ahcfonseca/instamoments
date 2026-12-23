@@ -19,8 +19,40 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Inspect workspace
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          run_install: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Verify tool versions
         run: |
-          pwd
-          ls -la
-          ls -la frontend
+          node --version
+          pnpm --version
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check formatting
+        run: pnpm --filter frontend run format:check
+
+      - name: Lint frontend
+        run: pnpm --filter frontend run lint
+
+      - name: Check TypeScript types
+        run: pnpm --filter frontend run typecheck
+
+      - name: Run component tests
+        run: pnpm --filter frontend run test
+
+      - name: Build Next.js
+        run: pnpm --filter frontend run build
+
+      - name: Build Storybook
+        run: pnpm --filter frontend run build-storybook
