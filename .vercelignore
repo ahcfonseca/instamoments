@@ -1,0 +1,18 @@
+# Dependencies
+**/node_modules/
+
+# Build artifacts
+**/.next/
+**/storybook-static/
+**/coverage/
+**/*.tsbuildinfo
+
+# Environment variables
+**/.env*
+
+# Development files
+.vscode/
+.github/
+**/*.log
+**/AGENTS.md
+lessons/

@@ -32,3 +32,5 @@ Thumbs.db
 # Local tutoring instructions and exercises
 /AGENTS.md
 /lessons/
+.vercel
+.env*
