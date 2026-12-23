@@ -1,0 +1,13 @@
+@theme {
+  /* One Tailwind step equals four design pixels at the default root size. */
+  --spacing: 0.25rem;
+  --spacing-target: max(44px, 2.75rem);
+  --radius-track: 0.25rem;
+  --radius-control: 0.5rem;
+  --radius-nav: 0.5625rem;
+  --radius-card: 0.75rem;
+  --radius-confirm: 1rem;
+  --radius-dialog: 1.25rem;
+  --radius-chip: 1.375rem;
+  --blur-overlay: 1.125rem;
+}

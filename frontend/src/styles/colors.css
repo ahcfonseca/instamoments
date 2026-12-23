@@ -1,0 +1,38 @@
+:root {
+  /* Primitive colors */
+  --palette-canvas: #f7f6f2;
+  --palette-paper: #ffffff;
+  --palette-ink: #25212b;
+  --palette-muted: #5d5566;
+  --palette-rule: #dfdae3;
+  --palette-accent: #cc1065;
+  --palette-wash: #fff0e7;
+  --palette-disabled: #ebe8ed;
+  --palette-danger: #a12c32;
+  --palette-alert: #fbedef;
+  --palette-dark: #241830;
+  --palette-control-border: #8f8695;
+
+  --button-shadow: color-mix(in srgb, var(--palette-dark) 20%, transparent);
+}
+
+@theme inline {
+  --background-image-brand-gradient: linear-gradient(
+    to right,
+    var(--palette-accent),
+    #cc4b00
+  );
+  /* Semantic colors */
+  --color-canvas: var(--palette-canvas);
+  --color-paper: var(--palette-paper);
+  --color-ink: var(--palette-ink);
+  --color-muted: var(--palette-muted);
+  --color-rule: var(--palette-rule);
+  --color-accent: var(--palette-accent);
+  --color-wash: var(--palette-wash);
+  --color-disabled: var(--palette-disabled);
+  --color-danger: var(--palette-danger);
+  --color-alert: var(--palette-alert);
+  --color-dark: var(--palette-dark);
+  --color-control-border: var(--palette-control-border);
+}

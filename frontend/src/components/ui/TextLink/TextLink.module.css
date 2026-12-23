@@ -1,0 +1,20 @@
+.link {
+  background: linear-gradient(currentColor, currentColor) left bottom / 0% 2px no-repeat;
+  box-decoration-break: clone;
+}
+
+.link:is(:hover, :focus-visible) {
+  background-size: 100% 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .link {
+    transition: background-size 180ms ease-out;
+  }
+}
+
+@media (forced-colors: active) {
+  .link {
+    text-decoration: underline;
+  }
+}

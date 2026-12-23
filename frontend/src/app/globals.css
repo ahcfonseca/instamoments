@@ -1,1 +1,18 @@
 @import "tailwindcss";
+@import "../styles/colors.css";
+@import "../styles/typography.css";
+@import "../styles/geometry.css";
+
+@layer base {
+  body {
+    @apply bg-canvas type-body text-ink;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-4 outline-ink;
+  }
+
+  ::selection {
+    @apply bg-dark text-paper;
+  }
+}

@@ -1,0 +1,20 @@
+.button:enabled {
+  box-shadow: 0 2px 0 var(--button-shadow);
+}
+
+.button:enabled:active {
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button:enabled {
+    transition:
+      translate 140ms ease-out,
+      box-shadow 140ms ease-out;
+  }
+
+  .button:enabled:active {
+    translate: 0 2px;
+    transition-duration: 60ms;
+  }
+}

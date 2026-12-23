@@ -6,6 +6,29 @@ The Figma collections use the name **Instaframe**. Use **Instamoments** in the p
 
 This reference covers 28 desktop/mobile screen pairs and 24 additional vibe states. The measurements below are in Figma pixels. Token values come from the file. Component names and responsive behavior are implementation recommendations.
 
+## Local catalog
+
+Check motion in UI → Dialog, Button and TextLink. Open the dialog twice, hold and release an enabled button, then hover or tab to the link. With reduced motion enabled, the dialog opens immediately, the button stays in place and the underline appears without a transition.
+
+Run `pnpm --filter frontend storybook` from the workspace root and open [Storybook](http://127.0.0.1:6006). Both application servers can stay offline. The preview loads fonts from Google Fonts.
+
+- Foundations shows colors, typography, spacing and radii.
+- UI documents each shared component. Use Controls to change props and Accessibility to inspect the rendered example.
+- Examples → Controls → Interactive combines the controls in a working demo.
+
+Keep each control in a PascalCase folder under `src/components/ui`. For example, `Button/` contains `Button.tsx`, `Button.test.tsx`, `Button.stories.tsx` and `index.ts`. Consumers import from `@/components/ui/Button` through the folder's public exports. Local tests and stories import from `./Button`.
+
+Keep composed examples in `src/stories`. Run `pnpm --filter frontend test` separately for behavior checks.
+
+| Source under `frontend/src/`               | Usage                                                                                                                                                                                     |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `styles/colors.css`                        | Use semantic utilities such as `bg-canvas`, `text-ink`, `border-control-border` and `bg-brand-gradient`.                                                                                  |
+| `styles/fonts.ts`, `styles/typography.css` | Apply `type-display`, `type-editorial`, `type-title`, `type-subtitle`, `type-body`, `type-action`, `type-caption` or `type-index` independently of heading level.                         |
+| `styles/geometry.css`                      | Use the spacing step, `min-h-target`, `rounded-track`, `rounded-control`, `rounded-nav`, `rounded-card`, `rounded-confirm`, `rounded-dialog`, `rounded-chip` and `backdrop-blur-overlay`. |
+| `components/ui/`                           | Shared native controls. Use an explicit submit type for form actions, associate errors with their fields and give radio groups a legend.                                                  |
+
+Try an invalid email, then correct it. Toggle read status. Open the sample confirmation and press Escape to verify focus returns to the trigger. Confirm clearing, then restore the sample. Use arrow keys to filter swatches and choose All to recover the full palette.
+
 ## Color
 
 Each row maps a primitive `palette/<name>` to the matching `color/<name>` alias unless noted. Components should consume the semantic role. The last column describes recommended use.
