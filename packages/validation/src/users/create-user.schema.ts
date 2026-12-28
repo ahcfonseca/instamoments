@@ -1,6 +1,8 @@
 import { z } from 'zod';
 
-export const emailSchema = z.email({ error: 'Email must be valid.' });
+export const emailSchema = z
+  .email({ error: 'Email must be valid.' })
+  .toLowerCase();
 
 export const usernameSchema = z
   .string()
@@ -9,7 +11,8 @@ export const usernameSchema = z
   .regex(/^[a-zA-Z0-9_]+(?:\.[a-zA-Z0-9_]+)*$/, {
     error:
       'Use letters, digits, underscores and single periods between characters.',
-  });
+  })
+  .toLowerCase();
 
 // Count Unicode code points, so a supplementary character counts once.
 export const passwordSchema = z.string().refine(

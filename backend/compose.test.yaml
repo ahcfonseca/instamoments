@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: instamoments_test
+      POSTGRES_USER: test_owner
+      POSTGRES_PASSWORD: ${TEST_DB_PASSWORD:?Missing test password}
+    ports:
+      - "127.0.0.1::5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "test_owner", "-d", "instamoments_test"]
+      interval: 1s
+      timeout: 3s
+      retries: 30

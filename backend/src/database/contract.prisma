@@ -1,0 +1,39 @@
+// use prisma-8
+
+capabilities {
+  +postgres17
+  +postgresDriver
+}
+
+model User {
+  id                 Uuid                @id @onCreate(uuid(7))
+  email              String              @unique
+  username           Varchar(30)         @unique
+  displayName        Varchar(80)         @map("display_name")
+  createdAt          temporal.CreatedAt  @map("created_at")
+  updatedAt          temporal.UpdatedAt  @map("updated_at")
+  passwordCredential PasswordCredential?
+
+  @@check(
+    expression: sql`email = lower(email)`,
+    name: "users_email_lowercase"
+  )
+
+  @@check(
+    expression: sql`username = lower(username)`,
+    name: "users_username_lowercase"
+  )
+
+  @@map("users")
+}
+
+model PasswordCredential {
+  userId       Uuid                @id @map("user_id")
+  passwordHash String              @map("password_hash")
+  createdAt    temporal.CreatedAt  @map("created_at")
+  updatedAt    temporal.UpdatedAt  @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("password_credentials")
+}

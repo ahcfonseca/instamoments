@@ -19,6 +19,7 @@ async function bootstrap() {
   const configService = app.get<ConfigService<Environment>>(ConfigService);
 
   configureApp(app);
+  app.enableShutdownHooks();
 
   const port = configService.getOrThrow('PORT', { infer: true });
   const environment = configService.getOrThrow('NODE_ENV', { infer: true });

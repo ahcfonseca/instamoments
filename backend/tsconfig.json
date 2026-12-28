@@ -4,9 +4,10 @@
     "module": "nodenext",
     "moduleResolution": "nodenext",
     "resolvePackageJsonExports": true,
+    "resolveJsonModule": true,
     "esModuleInterop": true,
     "isolatedModules": true,
-    "declaration": true,
+    "declaration": false,
     "removeComments": true,
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
@@ -21,5 +22,10 @@
       "vitest/globals",
       "node"
     ]
-  }
+  },
+  "include": [
+    "src",
+    "test",
+    "*.ts"
+  ]
 }

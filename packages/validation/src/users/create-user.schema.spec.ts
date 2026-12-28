@@ -15,6 +15,20 @@ describe('createUserSchema', () => {
     expect(dto.password).toBe(input.password);
   });
 
+  it('normalizes account identifiers while preserving the exact password', () => {
+    const password = '  A Mixed Case Passphrase  ';
+    const dto = createUserSchema.parse({
+      ...input,
+      email: 'Alex@Example.COM',
+      username: 'Alex.Morgan_7',
+      password,
+    });
+
+    expect(dto.email).toBe(input.email);
+    expect(dto.username).toBe(input.username);
+    expect(dto.password).toBe(password);
+  });
+
   it.each([
     ['email', 'invalid'],
     ['username', 'ab'],

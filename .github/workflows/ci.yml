@@ -61,6 +61,10 @@ jobs:
       - name: Run unit tests
         run: pnpm --filter "${{ matrix.workspace }}" run test
 
+      - name: Run backend integration tests
+        if: matrix.workspace == 'backend'
+        run: pnpm --filter backend run test:integration
+
       - name: Run backend E2E tests
         if: matrix.workspace == 'backend'
         run: pnpm --filter backend run test:e2e
