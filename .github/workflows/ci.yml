@@ -1,4 +1,4 @@
-name: Frontend CI
+name: Instamoments CI
 
 on:
   push:
@@ -9,9 +9,17 @@ permissions:
   contents: read
 
 jobs:
-  frontend:
-    name: Frontend checks
+  checks:
+    name: ${{ matrix.workspace }} checks
     runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        workspace:
+          - frontend
+          - backend
+          - '@instamoments/validation'
 
     steps:
       - name: Checkout repository
@@ -40,26 +48,34 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Check formatting
-        run: pnpm --filter frontend run format:check
+        if: matrix.workspace != '@instamoments/validation'
+        run: pnpm --filter "${{ matrix.workspace }}" run format:check
 
-      - name: Lint frontend
-        run: pnpm --filter frontend run lint
+      - name: Run linter
+        if: matrix.workspace != '@instamoments/validation'
+        run: pnpm --filter "${{ matrix.workspace }}" run lint
 
       - name: Check TypeScript types
-        run: pnpm --filter frontend run typecheck
+        run: pnpm --filter "${{ matrix.workspace }}" run typecheck
 
-      - name: Run component tests
-        run: pnpm --filter frontend run test
+      - name: Run unit tests
+        run: pnpm --filter "${{ matrix.workspace }}" run test
 
-      - name: Build Next.js
-        run: pnpm --filter frontend run build
+      - name: Run backend E2E tests
+        if: matrix.workspace == 'backend'
+        run: pnpm --filter backend run test:e2e
+
+      - name: Build application
+        if: matrix.workspace != '@instamoments/validation'
+        run: pnpm --filter "${{ matrix.workspace }}" run build
 
       - name: Build Storybook
+        if: matrix.workspace == 'frontend'
         run: pnpm --filter frontend run build-storybook
 
   deploy-preview:
     name: Deploy to Vercel Preview
-    needs: frontend
+    needs: checks
     runs-on: ubuntu-latest
 
     steps:

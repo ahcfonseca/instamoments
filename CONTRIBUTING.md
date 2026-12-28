@@ -12,6 +12,14 @@ pnpm install --frozen-lockfile
 
 Use pnpm to change dependencies. Commit `pnpm-lock.yaml` with the affected manifests. Document configuration with placeholders in `.env.example`. Keep credentials in ignored local files or the deployment environment's secret manager.
 
+## Shared validation
+
+Keep portable input rules in `packages/validation`. Both applications import the private workspace package `@instamoments/validation`. It exports erasable TypeScript source for Node.js 24 and the frontend bundler. Keep server configuration, authorization, reserved names and database lookups in the backend.
+
+Infer input types from Zod and use strict objects for write operations. Attach the schema explicitly to each NestJS input. A type annotation alone does not trigger the global pipe. For example, the test-only HTTP controller in `backend/test/e2e/users/validation.e2e-spec.ts` uses `@Body({ schema: createUserSchema })`. Verify GraphQL argument validation separately when implementing the resolver.
+
+Run `pnpm --filter @instamoments/validation test` for schema behavior and `pnpm --filter backend test:e2e` for NestJS integration.
+
 ## Language and naming
 
 Write all project files and content in English, including documentation, code, comments, tests, fixtures, commit messages and interface text. Use the English message catalog for UI copy. Preserve user submissions in their original language.

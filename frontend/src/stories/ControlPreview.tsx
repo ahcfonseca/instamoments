@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { emailSchema } from "@instamoments/validation";
 import { ActivityIndicator } from "@/components/ui/ActivityIndicator";
 import { Dialog } from "@/components/ui/Dialog";
 import { Button } from "@/components/ui/Button";
@@ -23,7 +24,7 @@ export function ControlPreview() {
           event.preventDefault();
           const input = email.current;
           if (!input) return;
-          if (!input.validity.valid || !input.value.trim()) {
+          if (!emailSchema.safeParse(input.value).success) {
             setError("Enter a valid email address.");
             input.focus();
             return;

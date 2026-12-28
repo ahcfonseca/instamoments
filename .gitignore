@@ -10,8 +10,7 @@ build/
 *.tsbuildinfo
 
 # Environment
-.env
-.env.*
+.env*
 !.env.example
 
 # Testing
@@ -29,8 +28,9 @@ Thumbs.db
 # IDE
 .idea/
 
+# Vercel
+.vercel/
+
 # Local tutoring instructions and exercises
 /AGENTS.md
 /lessons/
-.vercel
-.env*

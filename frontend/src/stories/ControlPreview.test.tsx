@@ -9,6 +9,10 @@ test("an invalid submission focuses the email field and a correction clears the 
   await user.click(screen.getByRole("button", { name: "Check email" }));
   expect(email).toHaveFocus();
   expect(email).toHaveAccessibleDescription(/Enter a valid email/);
+  await user.type(email, "user@local");
+  await user.click(screen.getByRole("button", { name: "Check email" }));
+  expect(email).toHaveAccessibleDescription(/Enter a valid email/);
+  await user.clear(email);
   await user.type(email, "user@example.com");
   await user.click(screen.getByRole("button", { name: "Check email" }));
   expect(email).toBeValid();
