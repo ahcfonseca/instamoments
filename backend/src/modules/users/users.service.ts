@@ -14,6 +14,20 @@ export class UsersService {
     return RESERVED_USERNAMES.has(username.toLowerCase());
   }
 
+  async findPublicProfileByUsername(username: string): Promise<{
+    id: string;
+    username: string;
+    displayName: string;
+  } | null> {
+    const profile = await this.prisma.db.orm.public.User.where({
+      username: username.toLowerCase(),
+    })
+      .select('id', 'username', 'displayName')
+      .first();
+
+    return profile ?? null;
+  }
+
   async create(
     input: CreateUserInput,
   ): Promise<{ id: string; username: string }> {

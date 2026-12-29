@@ -38,6 +38,34 @@ describe('User persistence', () => {
     };
   }
 
+  describe('Public profile lookup', () => {
+    const input = account('profile.test');
+    let id: string;
+
+    beforeAll(async () => {
+      id = (await users.create(input)).id;
+    });
+
+    it.each(['profile.test', 'Profile.Test', 'PROFILE.TEST'])(
+      'returns only public fields for %s',
+      async (username) => {
+        await expect(
+          users.findPublicProfileByUsername(username),
+        ).resolves.toStrictEqual({
+          id,
+          username: input.username,
+          displayName: input.displayName,
+        });
+      },
+    );
+
+    it('returns null for an unknown username', async () => {
+      await expect(
+        users.findPublicProfileByUsername('missing.profile'),
+      ).resolves.toBeNull();
+    });
+  });
+
   async function find(username: string) {
     const result = await client.query(
       'SELECT u.id, u.email, u.display_name, c.password_hash FROM users u LEFT JOIN password_credentials c ON c.user_id = u.id WHERE u.username = $1',
