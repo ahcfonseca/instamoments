@@ -4,6 +4,7 @@
     "target": "ES2023",
     "module": "NodeNext",
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true,
     "skipLibCheck": true
   },

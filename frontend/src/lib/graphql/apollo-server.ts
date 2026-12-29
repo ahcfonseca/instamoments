@@ -6,12 +6,18 @@ import {
   registerApolloClient,
 } from "@apollo/client-integration-nextjs";
 
-export const { getClient, query } = registerApolloClient(() => {
+export function createServerClient(request: typeof fetch = fetch) {
   const uri = process.env.GRAPHQL_URL;
   if (!uri) throw new Error("GRAPHQL_URL is required to query the API.");
 
   return new ApolloClient({
     cache: new InMemoryCache(),
-    link: new HttpLink({ uri, fetchOptions: { cache: "no-store" } }),
+    link: new HttpLink({
+      uri,
+      fetch: request,
+      fetchOptions: { cache: "no-store", redirect: "error" },
+    }),
   });
-});
+}
+
+export const { getClient, query } = registerApolloClient(() => createServerClient());

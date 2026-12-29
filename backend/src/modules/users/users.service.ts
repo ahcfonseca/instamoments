@@ -28,6 +28,29 @@ export class UsersService {
     return profile ?? null;
   }
 
+  async findLoginByEmail(email: string): Promise<{
+    id: string;
+    username: string;
+    passwordHash: string;
+  } | null> {
+    const user = await this.prisma.db.orm.public.User.where({
+      email: email.toLowerCase(),
+    })
+      .select('id', 'username')
+      .include('passwordCredential', (credential) =>
+        credential.select('passwordHash'),
+      )
+      .first();
+
+    if (!user?.passwordCredential) return null;
+
+    return {
+      id: user.id,
+      username: user.username,
+      passwordHash: user.passwordCredential.passwordHash,
+    };
+  }
+
   async create(
     input: CreateUserInput,
   ): Promise<{ id: string; username: string }> {

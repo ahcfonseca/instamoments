@@ -3,7 +3,76 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { UsernameReservedError } from '../users/errors/username-reserved.error.js';
 import { UsersService } from '../users/users.service.js';
 import { AuthService } from './auth.service.js';
+import { InvalidCredentialsError } from './errors/invalid-credentials.error.js';
+import { SessionService } from './session.service.js';
 import { PasswordService } from './password.service.js';
+
+describe('AuthService.validateCredentials', () => {
+  const input = {
+    email: 'alex@example.com',
+    password: ' Synthetic passphrase ',
+  };
+  const user = { id: '1', username: 'alex', passwordHash: 'stored-hash' };
+  const findLoginByEmail = vi.fn<UsersService['findLoginByEmail']>();
+  const hash = vi.fn<PasswordService['hash']>();
+  const verify = vi.fn<PasswordService['verify']>();
+  let auth: AuthService;
+
+  beforeEach(async () => {
+    vi.resetAllMocks();
+    hash.mockResolvedValue('dummy-hash');
+    findLoginByEmail.mockResolvedValue(user);
+    const fixture = await Test.createTestingModule({
+      providers: [
+        AuthService,
+        { provide: SessionService, useValue: { create: vi.fn() } },
+        { provide: UsersService, useValue: { findLoginByEmail } },
+        { provide: PasswordService, useValue: { hash, verify } },
+      ],
+    }).compile();
+    await fixture.init();
+    auth = fixture.get(AuthService);
+  });
+
+  it('verifies the exact password and returns only the account identity', async () => {
+    verify.mockResolvedValue(true);
+    await expect(auth.validateCredentials(input)).resolves.toStrictEqual({
+      id: user.id,
+      username: user.username,
+    });
+    expect(findLoginByEmail).toHaveBeenCalledWith(input.email);
+    expect(verify).toHaveBeenCalledWith(input.password, user.passwordHash);
+  });
+
+  it('rejects an incorrect password', async () => {
+    verify.mockResolvedValue(false);
+    await expect(auth.validateCredentials(input)).rejects.toThrow(
+      InvalidCredentialsError,
+    );
+  });
+
+  it('reuses the dummy hash and always rejects missing credentials', async () => {
+    findLoginByEmail.mockResolvedValue(null);
+    for (const matches of [false, true]) {
+      verify.mockResolvedValueOnce(matches);
+      await expect(auth.validateCredentials(input)).rejects.toThrow(
+        InvalidCredentialsError,
+      );
+    }
+    expect(hash).toHaveBeenCalledTimes(1);
+    expect(verify.mock.calls).toEqual([
+      [input.password, 'dummy-hash'],
+      [input.password, 'dummy-hash'],
+    ]);
+  });
+
+  it('propagates database failures without reporting a password mismatch', async () => {
+    const error = new Error('Database unavailable');
+    findLoginByEmail.mockRejectedValue(error);
+    await expect(auth.validateCredentials(input)).rejects.toBe(error);
+    expect(verify).not.toHaveBeenCalled();
+  });
+});
 
 describe('AuthService.register', () => {
   const input = {
@@ -26,6 +95,7 @@ describe('AuthService.register', () => {
     const fixture = await Test.createTestingModule({
       providers: [
         AuthService,
+        { provide: SessionService, useValue: { create: vi.fn() } },
         { provide: UsersService, useValue: users },
         { provide: PasswordService, useValue: { hash } },
       ],

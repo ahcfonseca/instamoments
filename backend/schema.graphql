@@ -2,7 +2,26 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+type CurrentUser {
+  displayName: String!
+  email: String!
+  id: ID!
+  username: String!
+}
+
+input LoginInput {
+  email: String!
+  password: String!
+}
+
+type LoginPayload {
+  id: ID!
+  username: String!
+}
+
 type Mutation {
+  login(input: LoginInput!): LoginPayload!
+  logout: Boolean!
   register(input: RegisterInput!): RegisterPayload!
 }
 
@@ -13,6 +32,7 @@ type PublicProfile {
 }
 
 type Query {
+  me: CurrentUser
   publicProfile(username: String!): PublicProfile
 }
 

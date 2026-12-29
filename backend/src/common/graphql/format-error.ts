@@ -11,6 +11,9 @@ export function formatGraphqlError(
     case 'BAD_USER_INPUT':
       message = path ? error.message : 'Invalid input.';
       break;
+    case 'INVALID_CREDENTIALS':
+      message = 'Invalid email or password.';
+      break;
     case 'REGISTRATION_UNAVAILABLE':
       message = 'Registration unavailable with these details.';
       break;

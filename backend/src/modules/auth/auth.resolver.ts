@@ -1,7 +1,15 @@
 import { UseFilters } from '@nestjs/common';
-import { Args, Mutation, Resolver } from '@nestjs/graphql';
-import { createUserSchema } from '@instamoments/validation';
+import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
+import type { Request } from 'express';
+import { ConfigService } from '@nestjs/config';
+import type { Environment } from '../../config/env.schema.js';
+import { LoginExceptionFilter } from './filters/login-exception.filter.js';
+import { LoginInput } from './types/login.input.js';
+import { LoginPayload } from './types/login.payload.js';
+import { createUserSchema, loginSchema } from '@instamoments/validation';
 import { graphqlValidationPipe } from '../../common/pipes/graphql-validation.pipe.js';
+import { SessionService } from './session.service.js';
+import { CurrentUser } from './types/current-user.js';
 import { AuthService } from './auth.service.js';
 import { RegistrationExceptionFilter } from './filters/registration-exception.filter.js';
 import { RegisterInput } from './types/register.input.js';
@@ -9,7 +17,67 @@ import { RegisterPayload } from './types/register.payload.js';
 
 @Resolver()
 export class AuthResolver {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly sessions: SessionService,
+    private readonly config: ConfigService<Environment>,
+  ) {}
+
+  private readSessionToken(request: Request) {
+    const entries = request.headers.cookie
+      ?.split(';')
+      .map((entry) => entry.trim())
+      .filter((entry) => entry.startsWith('instamoments_session='));
+    if (entries?.length !== 1) return null;
+    const token = entries[0]?.slice('instamoments_session='.length);
+    return token;
+  }
+
+  private cookieOptions() {
+    return {
+      httpOnly: true,
+      secure: this.config.get('NODE_ENV', { infer: true }) === 'production',
+      sameSite: 'lax' as const,
+      path: '/',
+    };
+  }
+
+  @Query(() => CurrentUser, { nullable: true })
+  async me(@Context('req') request: Request): Promise<CurrentUser | null> {
+    const token = this.readSessionToken(request);
+    return token ? this.sessions.findCurrentUser(token) : null;
+  }
+
+  @Mutation(() => Boolean)
+  async logout(@Context('req') request: Request): Promise<boolean> {
+    const response = request.res;
+    if (!response) throw new Error('Missing HTTP response.');
+    const token = this.readSessionToken(request);
+    if (token) await this.sessions.revoke(token);
+    response.clearCookie('instamoments_session', this.cookieOptions());
+    return true;
+  }
+
+  @Mutation(() => LoginPayload)
+  @UseFilters(LoginExceptionFilter)
+  async login(
+    @Args(
+      'input',
+      { type: () => LoginInput },
+      graphqlValidationPipe(loginSchema, 'Invalid login data.'),
+    )
+    input: LoginInput,
+    @Context('req') request: Request,
+  ): Promise<LoginPayload> {
+    const response = request.res;
+    if (!response) throw new Error('Missing HTTP response.');
+    const { user, session } = await this.authService.login(input);
+    response.cookie('instamoments_session', session.token, {
+      ...this.cookieOptions(),
+      expires: session.expiresAt,
+    });
+    return user;
+  }
 
   @Mutation(() => RegisterPayload)
   @UseFilters(RegistrationExceptionFilter)
