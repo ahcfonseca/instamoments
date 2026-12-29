@@ -73,6 +73,20 @@ jobs:
         if: matrix.workspace != '@instamoments/validation'
         run: pnpm --filter "${{ matrix.workspace }}" run build
 
+      - name: Verify GraphQL schema
+        if: matrix.workspace == 'backend'
+        run: |
+          git ls-files --error-unmatch backend/schema.graphql
+          node backend/scripts/export-schema.mjs
+          git diff --exit-code -- backend/schema.graphql
+
+      - name: Verify typed GraphQL operations
+        if: matrix.workspace == 'frontend'
+        run: |
+          git ls-files --error-unmatch frontend/src/lib/graphql/generated.ts
+          pnpm --filter frontend run codegen
+          git diff --exit-code -- frontend/src/lib/graphql/generated.ts
+
       - name: Build Storybook
         if: matrix.workspace == 'frontend'
         run: pnpm --filter frontend run build-storybook

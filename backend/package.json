@@ -10,6 +10,7 @@
     "db:permissions": "node --env-file=.env.migrations scripts/grant-signature-read.mjs",
     "dev": "nest start --watch",
     "build": "nest build",
+    "schema:generate": "pnpm run build && node scripts/export-schema.mjs",
     "start": "node dist/main.js",
     "start:debug": "nest start --debug --watch",
     "lint": "oxlint --type-aware src/ test/",

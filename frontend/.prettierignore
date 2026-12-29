@@ -4,3 +4,4 @@ build/
 coverage/
 next-env.d.ts
 storybook-static/
+src/lib/graphql/generated.ts

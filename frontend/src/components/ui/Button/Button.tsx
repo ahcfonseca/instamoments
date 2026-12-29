@@ -2,9 +2,9 @@ import type { ComponentProps } from "react";
 import styles from "./Button.module.css";
 
 const variants = {
-  primary: "bg-brand-gradient text-paper",
-  secondary: "border border-rule bg-paper text-ink",
-  danger: "bg-danger text-paper",
+  primary: `${styles.primary} bg-brand-gradient text-paper`,
+  secondary: "border border-rule bg-paper text-ink hover:not-active:bg-canvas",
+  danger: "bg-danger text-paper hover:not-active:bg-danger/95",
 };
 
 type ButtonProps = ComponentProps<"button"> & {
@@ -26,7 +26,7 @@ export function Button({
       {...props}
       type={type}
       disabled={disabled}
-      className={`${styles.button} type-action inline-flex min-h-target min-w-target items-center justify-center gap-2 rounded-control px-5 py-3 enabled:cursor-pointer enabled:hover:brightness-95 enabled:active:brightness-90 ${appearance} ${className}`}
+      className={`${styles.button} type-action inline-flex min-h-target min-w-target items-center justify-center gap-2 rounded-control px-5 py-3 enabled:cursor-pointer ${appearance} ${className}`}
     />
   );
 }

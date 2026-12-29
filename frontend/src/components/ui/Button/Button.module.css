@@ -1,20 +1,39 @@
 .button:enabled {
-  box-shadow: 0 2px 0 var(--button-shadow);
+  box-shadow:
+    0 2px 8px -2px var(--button-shadow),
+    0 4px 16px -5px var(--button-shadow),
+    inset 0 0 0 transparent;
+}
+
+.primary {
+  background-blend-mode: multiply;
+}
+
+@media (hover: hover) {
+  .primary:enabled:hover:not(:active) {
+    background-color: color-mix(in srgb, var(--palette-dark) 12%, transparent);
+  }
 }
 
 .button:enabled:active {
-  box-shadow: none;
+  box-shadow:
+    0 0 0 transparent,
+    0 0 0 transparent,
+    inset 0 3px 5px var(--button-shadow);
+  filter: brightness(0.92);
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .button:enabled {
     transition:
-      translate 140ms ease-out,
-      box-shadow 140ms ease-out;
+      background-color 180ms ease-out,
+      scale 180ms ease-out,
+      box-shadow 180ms ease-out,
+      filter 180ms ease-out;
   }
 
   .button:enabled:active {
-    translate: 0 2px;
-    transition-duration: 60ms;
+    scale: 0.98;
+    transition-duration: 70ms;
   }
 }
