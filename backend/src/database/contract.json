@@ -172,6 +172,16 @@
           },
           "Session": {
             "fields": {
+              "browser": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 80
+                  }
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -179,6 +189,16 @@
                   "kind": "scalar",
                   "typeParams": {
                     "precision": 3
+                  }
+                }
+              },
+              "deviceType": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 16
                   }
                 }
               },
@@ -197,6 +217,16 @@
                 "type": {
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
+                }
+              },
+              "operatingSystem": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 80
+                  }
                 }
               },
               "revokedAt": {
@@ -244,14 +274,23 @@
             },
             "storage": {
               "fields": {
+                "browser": {
+                  "column": "browser"
+                },
                 "createdAt": {
                   "column": "created_at"
+                },
+                "deviceType": {
+                  "column": "device_type"
                 },
                 "expiresAt": {
                   "column": "expires_at"
                 },
                 "id": {
                   "column": "id"
+                },
+                "operatingSystem": {
+                  "column": "operating_system"
                 },
                 "revokedAt": {
                   "column": "revoked_at"
@@ -552,12 +591,28 @@
             },
             "sessions": {
               "columns": {
+                "browser": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": true,
+                  "typeParams": {
+                    "length": 80
+                  }
+                },
                 "created_at": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
                   "nullable": false,
                   "typeParams": {
                     "precision": 3
+                  }
+                },
+                "device_type": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": true,
+                  "typeParams": {
+                    "length": 16
                   }
                 },
                 "expires_at": {
@@ -572,6 +627,14 @@
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": false
+                },
+                "operating_system": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": true,
+                  "typeParams": {
+                    "length": 80
+                  }
                 },
                 "revoked_at": {
                   "codecId": "pg/timestamptz-date@1",
@@ -736,7 +799,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "b0ad7e3c141efba833f9d13d8b5a400b021e19fe76439c79cb143e9da7ebe8c2"
+    "storageHash": "77f3f4f9d87f0aabfcc205fc4b0e2679b9217487cd8f417957158d9053bc8c10"
   },
   "execution": {
     "executionHash": "67cebac80db6e6262cf8fcee9efc5059df2f72d08ca50c3c23c0c0ea9c900ed8",

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "column.public.sessions.browser",
+    "label": "Add column \"browser\" to \"sessions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "browser",
+        "table": "sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"browser\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "sessions",
+          "browser"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"browser\" on \"sessions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"browser\"",
+        "sql": "ALTER TABLE \"public\".\"sessions\" ADD COLUMN \"browser\" character varying(80)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"browser\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "sessions",
+          "browser"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"browser\" on \"sessions\""
+        }
+      },
+      {
+        "description": "verify column \"browser\" has type \"character varying(80)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "sessions",
+          "browser",
+          "character varying(80)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.sessions.operating_system",
+    "label": "Add column \"operating_system\" to \"sessions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "operating_system",
+        "table": "sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"operating_system\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "sessions",
+          "operating_system"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"operating_system\" on \"sessions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"operating_system\"",
+        "sql": "ALTER TABLE \"public\".\"sessions\" ADD COLUMN \"operating_system\" character varying(80)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"operating_system\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "sessions",
+          "operating_system"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"operating_system\" on \"sessions\""
+        }
+      },
+      {
+        "description": "verify column \"operating_system\" has type \"character varying(80)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "sessions",
+          "operating_system",
+          "character varying(80)"
+        ]
+      }
+    ]
+  }
+]

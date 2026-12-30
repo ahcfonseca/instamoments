@@ -37,6 +37,12 @@ async function SecuritySettings() {
         </header>
 
         <ChangePasswordForm />
+        <section className="grid gap-2 border-t border-rule pt-6">
+          <h2 className="type-subtitle">Devices</h2>
+          <TextLink href="/settings/sessions" className="justify-self-start">
+            Manage active sessions
+          </TextLink>
+        </section>
       </div>
     </main>
   );

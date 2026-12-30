@@ -1,6 +1,18 @@
 import { AccountEmailService } from './services/account-email.service.js';
 import { UnauthorizedException, UseFilters } from '@nestjs/common';
-import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { parseDeviceInfo } from './types/device-info.js';
+import { ActiveSessionConnection } from './types/active-session.js';
+import { GraphqlInputError } from '../../common/pipes/graphql-validation.pipe.js';
+import { z } from 'zod';
+import {
+  Args,
+  Context,
+  Mutation,
+  Query,
+  Resolver,
+  Int,
+  ID,
+} from '@nestjs/graphql';
 import type { Request } from 'express';
 import { ConfigService } from '@nestjs/config';
 import type { Environment } from '../../config/env.schema.js';
@@ -41,6 +53,44 @@ export class AuthResolver {
     if (entries?.length !== 1) return null;
     const token = entries[0]?.slice('instamoments_session='.length);
     return token;
+  }
+
+  private requireToken(request: Request) {
+    const token = this.readSessionToken(request);
+    if (!token) throw new UnauthorizedException();
+    return token;
+  }
+
+  @Query(() => ActiveSessionConnection)
+  activeSessions(
+    @Context('req') request: Request,
+    @Args('first', { type: () => Int }) first: number,
+    @Args('after', { type: () => String, nullable: true })
+    after?: string | null,
+  ) {
+    const token = this.requireToken(request);
+    if (
+      first < 1 ||
+      first > 50 ||
+      (after != null && !z.uuidv7().safeParse(after).success)
+    )
+      throw new GraphqlInputError('Invalid session page.');
+    return this.sessions.listActive(token, first, after ?? null);
+  }
+
+  @Mutation(() => Boolean)
+  revokeSession(
+    @Context('req') request: Request,
+    @Args('sessionId', { type: () => ID }) sessionId: string,
+  ) {
+    const token = this.requireToken(request);
+    if (!z.uuidv7().safeParse(sessionId).success)
+      throw new GraphqlInputError('Invalid session ID.');
+    return this.sessions.revokeOtherSessions(token, sessionId.toLowerCase());
+  }
+  @Mutation(() => Boolean)
+  revokeOtherSessions(@Context('req') request: Request) {
+    return this.sessions.revokeOtherSessions(this.requireToken(request));
   }
 
   private cookieOptions() {
@@ -113,7 +163,14 @@ export class AuthResolver {
   ): Promise<LoginPayload> {
     const response = request.res;
     if (!response) throw new Error('Missing HTTP response.');
-    const { user, session } = await this.authService.login(input);
+    const { user, session } = await this.authService.login(
+      input,
+      parseDeviceInfo(
+        request.get('x-device-browser'),
+        request.get('x-device-os'),
+        request.get('x-device-type'),
+      ),
+    );
     response.cookie('instamoments_session', session.token, {
       ...this.cookieOptions(),
       expires: session.expiresAt,

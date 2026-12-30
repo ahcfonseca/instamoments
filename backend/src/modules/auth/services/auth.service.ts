@@ -1,3 +1,4 @@
+import type { DeviceInfo } from '../types/device-info.js';
 import { randomBytes } from 'node:crypto';
 import { Injectable, type OnModuleInit } from '@nestjs/common';
 import type {
@@ -36,9 +37,9 @@ export class AuthService implements OnModuleInit {
     this.dummyPasswordHash = await this.passwordService.hash(randomPassword);
   }
 
-  async login(input: LoginDto) {
+  async login(input: LoginDto, device?: DeviceInfo) {
     const user = await this.validateCredentials(input);
-    const session = await this.sessions.create(user.id);
+    const session = await this.sessions.create(user.id, device);
 
     return { user, session };
   }

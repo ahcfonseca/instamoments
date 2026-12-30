@@ -2,6 +2,21 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+type ActiveSession {
+  browser: String
+  createdAt: DateTime!
+  deviceType: String
+  id: ID!
+  isCurrent: Boolean!
+  operatingSystem: String
+}
+
+type ActiveSessionConnection {
+  endCursor: String
+  hasNextPage: Boolean!
+  nodes: [ActiveSession!]!
+}
+
 input ChangePasswordInput {
   currentPassword: String!
   newPassword: String!
@@ -14,6 +29,11 @@ type CurrentUser {
   id: ID!
   username: String!
 }
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
 
 input LoginInput {
   email: String!
@@ -33,6 +53,8 @@ type Mutation {
   requestPasswordReset(email: String!): Boolean!
   resendVerificationEmail: Boolean!
   resetPassword(password: String!, token: String!): Boolean!
+  revokeOtherSessions: Boolean!
+  revokeSession(sessionId: ID!): Boolean!
   verifyEmail(token: String!): Boolean!
 }
 
@@ -43,6 +65,7 @@ type PublicProfile {
 }
 
 type Query {
+  activeSessions(after: String, first: Int!): ActiveSessionConnection!
   me: CurrentUser
   publicProfile(username: String!): PublicProfile
 }

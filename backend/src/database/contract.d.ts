@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'b0ad7e3c141efba833f9d13d8b5a400b021e19fe76439c79cb143e9da7ebe8c2'>;
+  StorageHashBase<'77f3f4f9d87f0aabfcc205fc4b0e2679b9217487cd8f417957158d9053bc8c10'>;
 export type ExecutionHash =
   ExecutionHashBase<'67cebac80db6e6262cf8fcee9efc5059df2f72d08ca50c3c23c0c0ea9c900ed8'>;
 export type ProfileHash =
@@ -341,9 +341,12 @@ export namespace Models {
     readonly [RelationKeys]?: 'user';
   };
   export type public_Session = {
+    browser: FieldOutputTypes['public']['Session']['browser'];
     createdAt: FieldOutputTypes['public']['Session']['createdAt'];
+    deviceType: FieldOutputTypes['public']['Session']['deviceType'];
     expiresAt: FieldOutputTypes['public']['Session']['expiresAt'];
     id: FieldOutputTypes['public']['Session']['id'];
+    operatingSystem: FieldOutputTypes['public']['Session']['operatingSystem'];
     revokedAt: FieldOutputTypes['public']['Session']['revokedAt'];
     tokenHash: FieldOutputTypes['public']['Session']['tokenHash'];
     userId: FieldOutputTypes['public']['Session']['userId'];
@@ -494,11 +497,25 @@ type ContractBase = Omit<
             };
             readonly sessions: {
               columns: {
+                readonly browser: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 80 };
+                  readonly many: false;
+                };
                 readonly created_at: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
                   readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly device_type: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 16 };
                   readonly many: false;
                 };
                 readonly expires_at: {
@@ -512,6 +529,13 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly operating_system: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly length: 80 };
                   readonly many: false;
                 };
                 readonly revoked_at: {
@@ -745,12 +769,28 @@ type ContractBase = Omit<
           };
           readonly Session: {
             readonly fields: {
+              readonly browser: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 80 };
+                };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly deviceType: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 16 };
                 };
               };
               readonly expiresAt: {
@@ -764,6 +804,14 @@ type ContractBase = Omit<
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly operatingSystem: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 80 };
+                };
               };
               readonly revokedAt: {
                 readonly nullable: true;
@@ -797,9 +845,12 @@ type ContractBase = Omit<
               readonly table: 'sessions';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly browser: { readonly column: 'browser' };
                 readonly createdAt: { readonly column: 'created_at' };
+                readonly deviceType: { readonly column: 'device_type' };
                 readonly expiresAt: { readonly column: 'expires_at' };
                 readonly id: { readonly column: 'id' };
+                readonly operatingSystem: { readonly column: 'operating_system' };
                 readonly revokedAt: { readonly column: 'revoked_at' };
                 readonly tokenHash: { readonly column: 'token_hash' };
                 readonly userId: { readonly column: 'user_id' };

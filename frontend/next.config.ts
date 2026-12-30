@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
+const devOrigin = process.env.ALLOWED_DEV_ORIGIN?.trim();
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  allowedDevOrigins: devOrigin ? [devOrigin] : [],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

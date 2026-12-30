@@ -1,0 +1,14 @@
+query ActiveSessions($first: Int!, $after: String) {
+  activeSessions(first: $first, after: $after) {
+    nodes {
+      id
+      browser
+      deviceType
+      operatingSystem
+      createdAt
+      isCurrent
+    }
+    hasNextPage
+    endCursor
+  }
+}

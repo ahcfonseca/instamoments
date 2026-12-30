@@ -8,6 +8,7 @@ const config: CodegenConfig = {
       plugins: ["typescript-operations", "typed-document-node"],
       config: {
         useTypeImports: true,
+        scalars: { DateTime: "string" },
       },
     },
   },
