@@ -1,26 +1,34 @@
 import { Injectable } from '@nestjs/common';
-import { isUniqueConstraintError } from '../../database/is-unique-constraint-error.js';
-import { PrismaService } from '../../database/prisma.service.js';
-import { RESERVED_USERNAMES } from './constants/reserved-usernames.js';
-import { EmailAlreadyExistsError } from './errors/email-already-exists.error.js';
-import { UsernameAlreadyExistsError } from './errors/username-already-exists.error.js';
-import type { CreateUserInput } from './types/create-user.input.js';
+import { isUniqueConstraintError } from '../../../database/is-unique-constraint-error.js';
+import {
+  PrismaService,
+  type Transaction,
+} from '../../../database/prisma.service.js';
+import { EmailAlreadyExistsError } from '../errors/email-already-exists.error.js';
+import { UsernameAlreadyExistsError } from '../errors/username-already-exists.error.js';
+import type { CreateUserInput } from '../types/create-user.input.js';
 
 @Injectable()
-export class UsersService {
+export class UsersRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  isUsernameReserved(username: string): boolean {
-    return RESERVED_USERNAMES.has(username.toLowerCase());
+  findEmailRecipient(email: string) {
+    return this.prisma.db.orm.public.User.where({ email })
+      .select('id', 'emailVerifiedAt')
+      .first();
   }
-
+  async markEmailVerified(tx: Transaction, id: string) {
+    await tx.orm.public.User.where({ id }).updateAndCount({
+      emailVerifiedAt: new Date(),
+    });
+  }
   async findPublicProfileByUsername(username: string): Promise<{
     id: string;
     username: string;
     displayName: string;
   } | null> {
     const profile = await this.prisma.db.orm.public.User.where({
-      username: username.toLowerCase(),
+      username: username,
     })
       .select('id', 'username', 'displayName')
       .first();
@@ -34,7 +42,7 @@ export class UsersService {
     passwordHash: string;
   } | null> {
     const user = await this.prisma.db.orm.public.User.where({
-      email: email.toLowerCase(),
+      email: email,
     })
       .select('id', 'username')
       .include('passwordCredential', (credential) =>
@@ -51,7 +59,7 @@ export class UsersService {
     };
   }
 
-  async create(
+  async createWithCredential(
     input: CreateUserInput,
   ): Promise<{ id: string; username: string }> {
     try {

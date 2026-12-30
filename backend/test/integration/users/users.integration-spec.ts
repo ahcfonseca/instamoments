@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { EmailAlreadyExistsError } from '../../../src/modules/users/errors/email-already-exists.error.js';
 import { UsernameAlreadyExistsError } from '../../../src/modules/users/errors/username-already-exists.error.js';
 import { UsersModule } from '../../../src/modules/users/users.module.js';
-import { UsersService } from '../../../src/modules/users/users.service.js';
+import { UsersService } from '../../../src/modules/users/services/users.service.js';
 import { testDatabaseUrl } from '../test-database.js';
 
 describe('User persistence', () => {

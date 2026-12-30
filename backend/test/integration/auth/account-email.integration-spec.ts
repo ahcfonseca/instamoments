@@ -1,6 +1,6 @@
-import { AccountEmailService } from '../../../src/modules/auth/account-email.service.js';
+import { AccountEmailService } from '../../../src/modules/auth/services/account-email.service.js';
 import { AccountMailer } from '../../../src/modules/auth/account-mailer.js';
-import { SessionService } from '../../../src/modules/auth/session.service.js';
+import { SessionService } from '../../../src/modules/auth/services/session.service.js';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { Client } from 'pg';
@@ -9,7 +9,7 @@ import type { App } from 'supertest/types.js';
 import { vi, afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppModule } from '../../../src/app.module.js';
 import { configureApp } from '../../../src/config/configure-app.js';
-import { AuthService } from '../../../src/modules/auth/auth.service.js';
+import { AuthService } from '../../../src/modules/auth/services/auth.service.js';
 import { testDatabaseUrl } from '../test-database.js';
 
 describe('Account emails', () => {
@@ -53,14 +53,12 @@ describe('Account emails', () => {
   }
   it('rejects expired links and throttles immediate resends', async () => {
     const address = 'expired@example.com';
-    const user = await app
-      .get(AuthService)
-      .register({
-        email: address,
-        username: 'expired.test',
-        displayName: 'Expired',
-        password,
-      });
+    const user = await app.get(AuthService).register({
+      email: address,
+      username: 'expired.test',
+      displayName: 'Expired',
+      password,
+    });
     const expired = links.get(address)!;
     expect(expired).toBeTruthy();
     await db.query(

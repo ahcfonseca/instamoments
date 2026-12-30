@@ -14,8 +14,8 @@ import {
 } from 'vitest';
 import { AppModule } from '../../../src/app.module.js';
 import { configureApp } from '../../../src/config/configure-app.js';
-import { AuthService } from '../../../src/modules/auth/auth.service.js';
-import { UsersService } from '../../../src/modules/users/users.service.js';
+import { AuthService } from '../../../src/modules/auth/services/auth.service.js';
+import { UsersService } from '../../../src/modules/users/services/users.service.js';
 
 describe('GraphQL request boundaries', () => {
   let app: INestApplication<App>;

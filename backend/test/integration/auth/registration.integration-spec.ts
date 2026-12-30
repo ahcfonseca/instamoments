@@ -4,8 +4,8 @@ import { Test, type TestingModule } from '@nestjs/testing';
 import { Client } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AuthModule } from '../../../src/modules/auth/auth.module.js';
-import { AuthService } from '../../../src/modules/auth/auth.service.js';
-import { PasswordService } from '../../../src/modules/auth/password.service.js';
+import { AuthService } from '../../../src/modules/auth/services/auth.service.js';
+import { PasswordService } from '../../../src/modules/auth/services/password.service.js';
 import { UsernameReservedError } from '../../../src/modules/users/errors/username-reserved.error.js';
 import { testDatabaseUrl } from '../test-database.js';
 

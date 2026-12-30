@@ -2,9 +2,9 @@ import { AccountEmailService } from './account-email.service.js';
 import { randomBytes } from 'node:crypto';
 import { Injectable, type OnModuleInit } from '@nestjs/common';
 import type { CreateUserDto, LoginDto } from '@instamoments/validation';
-import { UsernameReservedError } from '../users/errors/username-reserved.error.js';
-import { UsersService } from '../users/users.service.js';
-import { InvalidCredentialsError } from './errors/invalid-credentials.error.js';
+import { UsernameReservedError } from '../../users/errors/username-reserved.error.js';
+import { UsersService } from '../../users/services/users.service.js';
+import { InvalidCredentialsError } from '../errors/invalid-credentials.error.js';
 import { SessionService } from './session.service.js';
 import { PasswordService } from './password.service.js';
 

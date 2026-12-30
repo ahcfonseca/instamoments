@@ -2,7 +2,7 @@ import { Args, Query, Resolver } from '@nestjs/graphql';
 import { usernameSchema } from '@instamoments/validation';
 import { graphqlValidationPipe } from '../../common/pipes/graphql-validation.pipe.js';
 import { PublicProfile } from './types/public-profile.type.js';
-import { UsersService } from './users.service.js';
+import { UsersService } from './services/users.service.js';
 
 @Resolver(() => PublicProfile)
 export class UsersResolver {

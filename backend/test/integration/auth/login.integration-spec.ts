@@ -7,7 +7,7 @@ import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AppModule } from '../../../src/app.module.js';
 import { configureApp } from '../../../src/config/configure-app.js';
-import { AuthService } from '../../../src/modules/auth/auth.service.js';
+import { AuthService } from '../../../src/modules/auth/services/auth.service.js';
 import { testDatabaseUrl } from '../test-database.js';
 
 describe('Login and session persistence', () => {

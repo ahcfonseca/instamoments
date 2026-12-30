@@ -24,3 +24,7 @@ export class PrismaService implements OnApplicationShutdown {
     await this.db.close();
   }
 }
+
+export type Transaction = Parameters<
+  Parameters<PrismaService['db']['transaction']>[0]
+>[0];

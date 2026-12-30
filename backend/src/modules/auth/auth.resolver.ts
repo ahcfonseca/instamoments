@@ -1,4 +1,4 @@
-import { AccountEmailService } from './account-email.service.js';
+import { AccountEmailService } from './services/account-email.service.js';
 import { UseFilters } from '@nestjs/common';
 import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
 import type { Request } from 'express';
@@ -14,9 +14,9 @@ import {
   loginSchema,
 } from '@instamoments/validation';
 import { graphqlValidationPipe } from '../../common/pipes/graphql-validation.pipe.js';
-import { SessionService } from './session.service.js';
+import { SessionService } from './services/session.service.js';
 import { CurrentUser } from './types/current-user.js';
-import { AuthService } from './auth.service.js';
+import { AuthService } from './services/auth.service.js';
 import { RegistrationExceptionFilter } from './filters/registration-exception.filter.js';
 import { RegisterInput } from './types/register.input.js';
 import { RegisterPayload } from './types/register.payload.js';

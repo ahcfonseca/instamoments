@@ -1,10 +1,10 @@
 import { AccountEmailService } from './account-email.service.js';
 import { Test } from '@nestjs/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { UsernameReservedError } from '../users/errors/username-reserved.error.js';
-import { UsersService } from '../users/users.service.js';
+import { UsernameReservedError } from '../../users/errors/username-reserved.error.js';
+import { UsersService } from '../../users/services/users.service.js';
 import { AuthService } from './auth.service.js';
-import { InvalidCredentialsError } from './errors/invalid-credentials.error.js';
+import { InvalidCredentialsError } from '../errors/invalid-credentials.error.js';
 import { SessionService } from './session.service.js';
 import { PasswordService } from './password.service.js';
 
