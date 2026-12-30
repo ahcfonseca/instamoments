@@ -1,4 +1,9 @@
-import { Catch, Logger, type ArgumentsHost } from '@nestjs/common';
+import {
+  Catch,
+  Logger,
+  UnauthorizedException,
+  type ArgumentsHost,
+} from '@nestjs/common';
 import { BaseExceptionFilter, HttpAdapterHost } from '@nestjs/core';
 import { GqlArgumentsHost, type GqlContextType } from '@nestjs/graphql';
 import { GraphQLError } from 'graphql';
@@ -23,6 +28,12 @@ export class GraphqlExceptionFilter extends BaseExceptionFilter<unknown> {
     }
 
     if (error instanceof GraphqlInputError) return error;
+
+    if (error instanceof UnauthorizedException) {
+      return new GraphQLError('Please sign in to continue.', {
+        extensions: { code: 'UNAUTHENTICATED' },
+      });
+    }
 
     const gql = GqlArgumentsHost.create(host);
     const field = gql.getInfo<{ fieldName: string }>().fieldName;

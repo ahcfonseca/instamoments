@@ -30,4 +30,11 @@ export class EmailTokenRepository {
       .deleteAndCount();
     return removed === 1;
   }
+
+  async invalidatePasswordResetTokens(tx: Transaction, userId: string) {
+    await tx.orm.public.EmailToken.where({
+      userId,
+      purpose: 'reset-password',
+    }).deleteAndCount();
+  }
 }

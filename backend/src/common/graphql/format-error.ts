@@ -33,6 +33,13 @@ export function formatGraphqlError(
     case 'PERSISTED_QUERY_NOT_SUPPORTED':
       message = error.message;
       break;
+    case 'UNAUTHENTICATED':
+      message = 'Please sign in to continue.';
+      break;
+
+    case 'PASSWORD_CHANGE_FAILED':
+      message = 'Unable to change password.';
+      break;
     default:
       code = 'INTERNAL_SERVER_ERROR';
       message = 'Internal server error.';

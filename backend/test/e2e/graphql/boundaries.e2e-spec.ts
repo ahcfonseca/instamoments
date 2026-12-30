@@ -21,12 +21,13 @@ describe('GraphQL request boundaries', () => {
   let app: INestApplication<App>;
   const lookup = vi.fn().mockResolvedValue(null);
   const register = vi.fn();
+  const changePassword = vi.fn();
   beforeAll(async () => {
     const fixture = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(UsersService)
       .useValue({ findPublicProfileByUsername: lookup })
       .overrideProvider(AuthService)
-      .useValue({ register })
+      .useValue({ register, changePassword })
       .compile();
     app = fixture.createNestApplication();
     configureApp(app);
@@ -115,6 +116,29 @@ describe('GraphQL request boundaries', () => {
     expect(response.body.errors[0].message).toBe('Invalid username.');
     expect(log).not.toHaveBeenCalled();
   });
+  it('rejects password changes without a session cookie before calling the service', async () => {
+    const response = await post({
+      query:
+        'mutation ChangePassword($input: ChangePasswordInput!) { changePassword(input: $input) }',
+      variables: {
+        input: {
+          currentPassword: 'Synthetic current password',
+          newPassword: 'Synthetic replacement password',
+        },
+      },
+    }).expect(200);
+    expect(response.body).toMatchObject({
+      data: null,
+      errors: [
+        {
+          message: 'Please sign in to continue.',
+          extensions: { code: 'UNAUTHENTICATED' },
+        },
+      ],
+    });
+    expect(changePassword).not.toHaveBeenCalled();
+  });
+
   it('masks unexpected errors and logs only safe context', async () => {
     const log = vi
       .spyOn(Logger.prototype, 'error')

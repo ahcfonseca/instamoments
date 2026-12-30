@@ -88,4 +88,12 @@ export class AccountEmailService {
       return true;
     });
   }
+
+  async notifyPasswordChanged(email: string): Promise<void> {
+    try {
+      await this.mailer.sendPasswordChanged(email);
+    } catch {
+      this.logger.warn('Password change notification delivery failed.');
+    }
+  }
 }

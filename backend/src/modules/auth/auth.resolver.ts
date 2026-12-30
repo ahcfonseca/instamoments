@@ -1,5 +1,5 @@
 import { AccountEmailService } from './services/account-email.service.js';
-import { UseFilters } from '@nestjs/common';
+import { UnauthorizedException, UseFilters } from '@nestjs/common';
 import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
 import type { Request } from 'express';
 import { ConfigService } from '@nestjs/config';
@@ -10,6 +10,7 @@ import { LoginPayload } from './types/login.payload.js';
 import {
   emailSchema,
   passwordSchema,
+  changePasswordSchema,
   createUserSchema,
   loginSchema,
 } from '@instamoments/validation';
@@ -20,6 +21,8 @@ import { AuthService } from './services/auth.service.js';
 import { RegistrationExceptionFilter } from './filters/registration-exception.filter.js';
 import { RegisterInput } from './types/register.input.js';
 import { RegisterPayload } from './types/register.payload.js';
+import { ChangePasswordInput } from './types/change-password.input.js';
+import { ChangePasswordExceptionFilter } from './filters/change-password-exception.filter.js';
 
 @Resolver()
 export class AuthResolver {
@@ -129,5 +132,25 @@ export class AuthResolver {
     input: RegisterInput,
   ): Promise<RegisterPayload> {
     return this.authService.register(input);
+  }
+
+  @Mutation(() => Boolean)
+  @UseFilters(ChangePasswordExceptionFilter)
+  async changePassword(
+    @Args(
+      'input',
+      { type: () => ChangePasswordInput },
+      graphqlValidationPipe(changePasswordSchema, 'Invalid password data.'),
+    )
+    input: ChangePasswordInput,
+    @Context('req') request: Request,
+  ): Promise<boolean> {
+    const token = this.readSessionToken(request);
+
+    if (!token) {
+      throw new UnauthorizedException();
+    }
+
+    return this.authService.changePassword(token, input);
   }
 }

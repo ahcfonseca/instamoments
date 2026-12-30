@@ -38,4 +38,32 @@ export class AccountMailer {
         '</p>',
     });
   }
+  async sendPasswordChanged(email: string): Promise<void> {
+    if (process.env.NODE_ENV === 'test') return;
+
+    const subject = 'Your password has been changed';
+
+    const message = 'Your Instamoments password was successfully changed.';
+
+    const warning =
+      'If you did not make this change, reset your password immediately.';
+
+    const link = 'http://localhost:3000/forgot-password';
+
+    await this.transport.sendMail({
+      from: 'Instamoments <accounts@instamoments.test>',
+      to: { address: email, name: '' },
+      subject,
+      text: `${message}\n\n${warning}\n${link}`,
+      html: `
+      <h1>Instamoments</h1>
+      <h2>${subject}</h2>
+      <p>${message}</p>
+      <p>${warning}</p>
+      <p>
+        <a href="${link}">Reset your password</a>
+      </p>
+    `,
+    });
+  }
 }

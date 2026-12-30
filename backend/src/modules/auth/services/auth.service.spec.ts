@@ -8,6 +8,18 @@ import { InvalidCredentialsError } from '../errors/invalid-credentials.error.js'
 import { SessionService } from './session.service.js';
 import { PasswordService } from './password.service.js';
 
+import { PrismaService } from '../../../database/prisma.service.js';
+import { EmailTokenRepository } from '../repositories/email-token.repository.js';
+import { SessionRepository } from '../repositories/session.repository.js';
+import { PasswordCredentialRepository } from '../repositories/password-credential.repository.js';
+
+const persistenceProviders = [
+  PrismaService,
+  EmailTokenRepository,
+  SessionRepository,
+  PasswordCredentialRepository,
+].map((provide) => ({ provide, useValue: {} }));
+
 describe('AuthService.validateCredentials', () => {
   const input = {
     email: 'alex@example.com',
@@ -25,6 +37,7 @@ describe('AuthService.validateCredentials', () => {
     findLoginByEmail.mockResolvedValue(user);
     const fixture = await Test.createTestingModule({
       providers: [
+        ...persistenceProviders,
         { provide: AccountEmailService, useValue: { issue: async () => true } },
         AuthService,
         { provide: SessionService, useValue: { create: vi.fn() } },
@@ -96,6 +109,7 @@ describe('AuthService.register', () => {
     hash.mockResolvedValue('synthetic-hash');
     const fixture = await Test.createTestingModule({
       providers: [
+        ...persistenceProviders,
         { provide: AccountEmailService, useValue: { issue: async () => true } },
         AuthService,
         { provide: SessionService, useValue: { create: vi.fn() } },

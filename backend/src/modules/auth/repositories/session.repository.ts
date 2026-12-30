@@ -45,4 +45,37 @@ export class SessionRepository {
       revokedAt: null,
     }).updateAndCount({ revokedAt: new Date() });
   }
+
+  async revokeOthers(
+    tx: Transaction,
+    userId: string,
+    currentSessionId: string,
+  ) {
+    await tx.orm.public.Session.where({
+      userId,
+      revokedAt: null,
+    })
+      .where((session) => session.id.neq(currentSessionId))
+      .updateAndCount({
+        revokedAt: new Date(),
+      });
+  }
+
+  async lockActiveSession(
+    tx: Transaction,
+    userId: string,
+    sessionId: string,
+  ): Promise<boolean> {
+    const session = await tx.orm.public.Session.where({
+      id: sessionId,
+      userId,
+      revokedAt: null,
+    })
+      .where((session) => session.expiresAt.gt(new Date()))
+      .select('id')
+      .forUpdate()
+      .first();
+
+    return Boolean(session);
+  }
 }

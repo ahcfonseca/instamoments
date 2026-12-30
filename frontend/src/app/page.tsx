@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { VerificationReminder } from "@/features/auth/components/VerificationReminder";
 import { LogoutButton } from "@/features/auth/components/LogoutButton";
+import { TextLink } from "@/components/ui/TextLink";
 import { getSession } from "@/features/auth/services/get-session";
 import { SessionUnavailable } from "@/features/auth/components/SessionUnavailable";
 
@@ -23,6 +24,9 @@ async function SignedInHome() {
       ) : (
         <VerificationReminder />
       )}
+      <div>
+        <TextLink href="/settings/security">Security settings</TextLink>
+      </div>
       <LogoutButton />
     </main>
   );

@@ -9,4 +9,20 @@ export class PasswordCredentialRepository {
     }).updateAndCount({ passwordHash });
     if (count !== 1) throw new Error('Missing password credential.');
   }
+
+  async updateHashIfUnchanged(
+    tx: Transaction,
+    userId: string,
+    currentHash: string,
+    newHash: string,
+  ): Promise<boolean> {
+    const count = await tx.orm.public.PasswordCredential.where({
+      userId,
+      passwordHash: currentHash,
+    }).updateAndCount({
+      passwordHash: newHash,
+    });
+
+    return count === 1;
+  }
 }
