@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { VerificationReminder } from "@/features/auth/components/VerificationReminder";
 import { LogoutButton } from "@/features/auth/components/LogoutButton";
 import { getSession } from "@/features/auth/services/get-session";
 import { SessionUnavailable } from "@/features/auth/components/SessionUnavailable";
@@ -17,6 +18,11 @@ async function SignedInHome() {
       <p className="type-body">
         Share your moments and discover stories through photography.
       </p>
+      {session.user.emailVerified ? (
+        <p className="type-caption">Email verified</p>
+      ) : (
+        <VerificationReminder />
+      )}
       <LogoutButton />
     </main>
   );

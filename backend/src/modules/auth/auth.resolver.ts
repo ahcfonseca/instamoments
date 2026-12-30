@@ -1,3 +1,4 @@
+import { AccountEmailService } from './account-email.service.js';
 import { UseFilters } from '@nestjs/common';
 import { Args, Context, Mutation, Query, Resolver } from '@nestjs/graphql';
 import type { Request } from 'express';
@@ -6,7 +7,12 @@ import type { Environment } from '../../config/env.schema.js';
 import { LoginExceptionFilter } from './filters/login-exception.filter.js';
 import { LoginInput } from './types/login.input.js';
 import { LoginPayload } from './types/login.payload.js';
-import { createUserSchema, loginSchema } from '@instamoments/validation';
+import {
+  emailSchema,
+  passwordSchema,
+  createUserSchema,
+  loginSchema,
+} from '@instamoments/validation';
 import { graphqlValidationPipe } from '../../common/pipes/graphql-validation.pipe.js';
 import { SessionService } from './session.service.js';
 import { CurrentUser } from './types/current-user.js';
@@ -18,6 +24,7 @@ import { RegisterPayload } from './types/register.payload.js';
 @Resolver()
 export class AuthResolver {
   constructor(
+    private readonly emails: AccountEmailService,
     private readonly authService: AuthService,
     private readonly sessions: SessionService,
     private readonly config: ConfigService<Environment>,
@@ -42,6 +49,38 @@ export class AuthResolver {
     };
   }
 
+  @Mutation(() => Boolean)
+  async resendVerificationEmail(@Context('req') request: Request) {
+    const user = await this.me(request);
+    return user ? this.emails.issue(user.email, 'verify-email') : false;
+  }
+  @Mutation(() => Boolean)
+  requestPasswordReset(
+    @Args(
+      'email',
+      { type: () => String },
+      graphqlValidationPipe(emailSchema, 'Invalid email.'),
+    )
+    email: string,
+  ) {
+    return this.emails.requestReset(email);
+  }
+  @Mutation(() => Boolean)
+  verifyEmail(@Args('token', { type: () => String }) token: string) {
+    return this.emails.redeem(token);
+  }
+  @Mutation(() => Boolean)
+  resetPassword(
+    @Args('token', { type: () => String }) token: string,
+    @Args(
+      'password',
+      { type: () => String },
+      graphqlValidationPipe(passwordSchema, 'Invalid password.'),
+    )
+    password: string,
+  ) {
+    return this.emails.redeem(token, password);
+  }
   @Query(() => CurrentUser, { nullable: true })
   async me(@Context('req') request: Request): Promise<CurrentUser | null> {
     const token = this.readSessionToken(request);

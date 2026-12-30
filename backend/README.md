@@ -130,3 +130,14 @@ Nest is an MIT-licensed open source project. It can grow thanks to the sponsors 
 ## License
 
 Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+
+## Local account emails
+
+From the workspace root, run `docker compose up -d db mailpit` and `pnpm --filter backend exec prisma db migrate`. Start `pnpm --filter backend dev` and `pnpm --filter frontend dev` in separate terminals. Use synthetic accounts only.
+
+1. Register at http://localhost:3000/register and open the matching message in http://127.0.0.1:8025. Mailpit captures SMTP on loopback port 1025. Links target localhost:3000.
+2. Confirm the address with the button. Reload the signed-in home page to check verification. Older accounts can request a link there. Verification links expire after 24 hours.
+3. Visit /forgot-password. Existing and missing addresses get the same acknowledgement. Follow the latest reset link within 30 minutes. Set a new password and check that the previous password, existing sessions and used link no longer work.
+4. Requests are limited per address and purpose for one minute per running API process. A new link replaces the previous link for the same purpose. Reset delivery runs in memory and can be interrupted by a restart. If delivery fails, check Mailpit and request a new link.
+
+Run `pnpm --filter backend test:integration` to exercise token consumption and session invalidation in an isolated database.

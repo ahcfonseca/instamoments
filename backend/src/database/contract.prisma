@@ -14,6 +14,8 @@ model User {
   updatedAt          temporal.UpdatedAt  @map("updated_at")
   passwordCredential PasswordCredential?
   sessions           Session[]
+  emailVerifiedAt    DateTime?           @map("email_verified_at")
+  emailTokens        EmailToken[]
 
   @@check(
     expression: sql`email = lower(email)`,
@@ -52,4 +54,15 @@ model Session {
   @@index([userId])
   @@index([expiresAt])
   @@map("sessions")
+}
+
+model EmailToken {
+  tokenHash String @id @map("token_hash")
+  userId Uuid @map("user_id")
+  purpose String
+  expiresAt DateTime @map("expires_at")
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, purpose])
+  @@map("email_tokens")
 }

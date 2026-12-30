@@ -1,3 +1,4 @@
+import { AccountEmailService } from './account-email.service.js';
 import { randomBytes } from 'node:crypto';
 import { Injectable, type OnModuleInit } from '@nestjs/common';
 import type { CreateUserDto, LoginDto } from '@instamoments/validation';
@@ -12,6 +13,7 @@ export class AuthService implements OnModuleInit {
   private dummyPasswordHash!: string;
 
   constructor(
+    private readonly emails: AccountEmailService,
     private readonly usersService: UsersService,
     private readonly passwordService: PasswordService,
     private readonly sessions: SessionService,
@@ -54,11 +56,13 @@ export class AuthService implements OnModuleInit {
 
     const passwordHash = await this.passwordService.hash(input.password);
 
-    return this.usersService.create({
+    const user = await this.usersService.create({
       email: input.email,
       username: input.username,
       displayName: input.displayName,
       passwordHash,
     });
+    await this.emails.issue(input.email, 'verify-email');
+    return user;
   }
 }

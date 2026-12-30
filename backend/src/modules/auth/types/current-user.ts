@@ -13,4 +13,5 @@ export class CurrentUser {
 
   @Field(() => String)
   email!: string;
+  @Field(() => Boolean) emailVerified!: boolean;
 }

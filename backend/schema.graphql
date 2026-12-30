@@ -5,6 +5,7 @@
 type CurrentUser {
   displayName: String!
   email: String!
+  emailVerified: Boolean!
   id: ID!
   username: String!
 }
@@ -23,6 +24,10 @@ type Mutation {
   login(input: LoginInput!): LoginPayload!
   logout: Boolean!
   register(input: RegisterInput!): RegisterPayload!
+  requestPasswordReset(email: String!): Boolean!
+  resendVerificationEmail: Boolean!
+  resetPassword(password: String!, token: String!): Boolean!
+  verifyEmail(token: String!): Boolean!
 }
 
 type PublicProfile {

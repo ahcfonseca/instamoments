@@ -100,6 +100,10 @@ export function RegisterForm() {
     return (
       <div role="status" className="flex flex-col gap-3">
         <h2 className="type-subtitle">Account created!</h2>
+        <p className="type-body">
+          Check your inbox to verify your email. You can request a new link after signing
+          in.
+        </p>
 
         <p className="type-body text-muted">
           Welcome to Instamoments, @{registeredUsername}.

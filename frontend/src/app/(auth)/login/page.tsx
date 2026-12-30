@@ -1,5 +1,6 @@
 import { GuestOnly } from "@/features/auth/components/GuestOnly";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LoginForm } from "@/features/auth/components/LoginForm";
 import { AuthNavigation } from "@/features/auth/components/AuthNavigation";
 
@@ -17,6 +18,12 @@ export default function LoginPage() {
             Welcome back.
           </h1>
           <LoginForm />
+          <Link
+            href="/forgot-password"
+            className="type-action underline underline-offset-4"
+          >
+            Forgot password?
+          </Link>
           <AuthNavigation destination="/register" />
         </section>
       </main>

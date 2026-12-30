@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'f469983bf0ac4cd83633408550847e007a208c97cd01ff577b8bdb23f65c637f'>;
+  StorageHashBase<'b0ad7e3c141efba833f9d13d8b5a400b021e19fe76439c79cb143e9da7ebe8c2'>;
 export type ExecutionHash =
   ExecutionHashBase<'67cebac80db6e6262cf8fcee9efc5059df2f72d08ca50c3c23c0c0ea9c900ed8'>;
 export type ProfileHash =
@@ -324,6 +324,14 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type public_EmailToken = {
+    expiresAt: FieldOutputTypes['public']['EmailToken']['expiresAt'];
+    purpose: FieldOutputTypes['public']['EmailToken']['purpose'];
+    tokenHash: FieldOutputTypes['public']['EmailToken']['tokenHash'];
+    userId: FieldOutputTypes['public']['EmailToken']['userId'];
+    user: public_User;
+    readonly [RelationKeys]?: 'user';
+  };
   export type public_PasswordCredential = {
     createdAt: FieldOutputTypes['public']['PasswordCredential']['createdAt'];
     passwordHash: FieldOutputTypes['public']['PasswordCredential']['passwordHash'];
@@ -346,17 +354,20 @@ export namespace Models {
     createdAt: FieldOutputTypes['public']['User']['createdAt'];
     displayName: FieldOutputTypes['public']['User']['displayName'];
     email: FieldOutputTypes['public']['User']['email'];
+    emailVerifiedAt: FieldOutputTypes['public']['User']['emailVerifiedAt'];
     id: FieldOutputTypes['public']['User']['id'];
     updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
     username: FieldOutputTypes['public']['User']['username'];
+    emailTokens: public_EmailToken[];
     passwordCredential: public_PasswordCredential | null;
     sessions: public_Session[];
-    readonly [RelationKeys]?: 'passwordCredential' | 'sessions';
+    readonly [RelationKeys]?: 'emailTokens' | 'passwordCredential' | 'sessions';
   };
 }
 
 export declare const models: {
   public: {
+    EmailToken: Models.public_EmailToken;
     PasswordCredential: Models.public_PasswordCredential;
     Session: Models.public_Session;
     User: Models.public_User;
@@ -381,6 +392,59 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly email_tokens: {
+              columns: {
+                readonly expires_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly purpose: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly token_hash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly user_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['token_hash'] };
+              uniques: readonly [{ readonly columns: readonly ['user_id', 'purpose'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'email_tokens_user_id_idx_6c952402';
+                  readonly prefix: 'email_tokens_user_id_idx';
+                  readonly columns: readonly ['user_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'email_tokens';
+                    readonly columns: readonly ['user_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly password_credentials: {
               columns: {
                 readonly created_at: {
@@ -523,6 +587,13 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly email_verified_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
@@ -563,6 +634,10 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly email_tokens: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'EmailToken';
+    };
     readonly password_credentials: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'PasswordCredential';
@@ -574,6 +649,51 @@ type ContractBase = Omit<
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly EmailToken: {
+            readonly fields: {
+              readonly expiresAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly purpose: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly tokenHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'email_tokens';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly expiresAt: { readonly column: 'expires_at' };
+                readonly purpose: { readonly column: 'purpose' };
+                readonly tokenHash: { readonly column: 'token_hash' };
+                readonly userId: { readonly column: 'user_id' };
+              };
+            };
+          };
           readonly PasswordCredential: {
             readonly fields: {
               readonly createdAt: {
@@ -708,6 +828,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly emailVerifiedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
@@ -730,6 +858,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly emailTokens: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'EmailToken';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
               readonly passwordCredential: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -761,6 +900,7 @@ type ContractBase = Omit<
                 readonly createdAt: { readonly column: 'created_at' };
                 readonly displayName: { readonly column: 'display_name' };
                 readonly email: { readonly column: 'email' };
+                readonly emailVerifiedAt: { readonly column: 'email_verified_at' };
                 readonly id: { readonly column: 'id' };
                 readonly updatedAt: { readonly column: 'updated_at' };
                 readonly username: { readonly column: 'username' };

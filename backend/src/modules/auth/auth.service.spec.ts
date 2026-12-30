@@ -1,3 +1,4 @@
+import { AccountEmailService } from './account-email.service.js';
 import { Test } from '@nestjs/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { UsernameReservedError } from '../users/errors/username-reserved.error.js';
@@ -24,6 +25,7 @@ describe('AuthService.validateCredentials', () => {
     findLoginByEmail.mockResolvedValue(user);
     const fixture = await Test.createTestingModule({
       providers: [
+        { provide: AccountEmailService, useValue: { issue: async () => true } },
         AuthService,
         { provide: SessionService, useValue: { create: vi.fn() } },
         { provide: UsersService, useValue: { findLoginByEmail } },
@@ -94,6 +96,7 @@ describe('AuthService.register', () => {
     hash.mockResolvedValue('synthetic-hash');
     const fixture = await Test.createTestingModule({
       providers: [
+        { provide: AccountEmailService, useValue: { issue: async () => true } },
         AuthService,
         { provide: SessionService, useValue: { create: vi.fn() } },
         { provide: UsersService, useValue: users },

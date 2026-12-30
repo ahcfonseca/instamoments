@@ -18,11 +18,22 @@ export class SessionService {
       .where((s) => s.expiresAt.gt(new Date()))
       .select('userId')
       .include('user', (user) =>
-        user.select('id', 'username', 'displayName', 'email'),
+        user.select(
+          'id',
+          'username',
+          'displayName',
+          'email',
+          'emailVerifiedAt',
+        ),
       )
       .first();
 
-    return session?.user ?? null;
+    return session?.user
+      ? {
+          ...session.user,
+          emailVerified: session.user.emailVerifiedAt !== null,
+        }
+      : null;
   }
 
   async revoke(token: string): Promise<void> {

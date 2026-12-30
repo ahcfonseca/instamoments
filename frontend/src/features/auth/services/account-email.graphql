@@ -1,0 +1,12 @@
+mutation ResendVerificationEmail {
+  resendVerificationEmail
+}
+mutation RequestPasswordReset($email: String!) {
+  requestPasswordReset(email: $email)
+}
+mutation VerifyEmail($token: String!) {
+  verifyEmail(token: $token)
+}
+mutation ResetPassword($token: String!, $password: String!) {
+  resetPassword(token: $token, password: $password)
+}
